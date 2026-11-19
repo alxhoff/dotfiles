@@ -29,15 +29,8 @@
         ]
     },
     "modules-center": [
-        "group/center"
+        "group/media-row"
     ],
-    "group/center": {
-        "orientation": "horizontal",
-        "modules": [
-            "hyprland/window",
-            "group/media-row"
-        ]
-    },
     "group/media-row": {
         "orientation": "horizontal",
         "modules": [
@@ -60,8 +53,9 @@
         "orientation": "horizontal",
         "modules": [
             "custom/network",
+            "custom/bluetooth",
             "custom/display",
-            "battery"
+            "custom/battery"
         ]
     },
     "group/time": {

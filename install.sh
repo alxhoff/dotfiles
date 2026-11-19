@@ -116,6 +116,8 @@ if want vim; then
         link_path "$DOTFILES_DIR/vim/vim" "$TARGET_HOME/.vim"
         link_path "$DOTFILES_DIR/vim/vimrc" "$TARGET_HOME/.vimrc"
         link_path "$DOTFILES_DIR/vim/vim_runtime" "$TARGET_HOME/.vim_runtime"
+        mkdir -p "$TARGET_HOME/.config/clangd"
+        link_path "$DOTFILES_DIR/vim/clangd/config.yaml" "$TARGET_HOME/.config/clangd/config.yaml"
     fi
 fi
 

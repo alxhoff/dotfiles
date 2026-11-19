@@ -1,14 +1,14 @@
 # Captured profile: work
-# Date: 2026-05-26T10:00:05+02:00
+# Date: 2026-11-19T16:21:00+01:00
 # Host: cartken-thinkpad
-# Re-capture: cd /home/alxhoff/git/Github/dotfiles/endeavour/displays && ./capture-layout.sh work > profiles/work.hypr
+# Source: live Sway layout (nwg-displays 2026-11-19) — 2×HDMI dock
+# Re-capture: arrange, then update this file (save-display-profile.sh needs Hyprland)
 #
-# Lenovo Group Limited Q27q-1L UBP0H43Y
-monitor=DP-8,2560x1440@60,7920x0,1,transform,3
+# Samsung Electric Company C34H89x H1AK500000 (landscape ultrawide, primary)
+monitor=DP-7,3440x1440@100,0x0,1
 
-# Samsung Electric Company C34H89x H4ZT303038
-monitor=DP-9,3440x1440@60,4480x200,1
+# Lenovo Group Limited Q27q-1L UBP0H43Y (portrait; Hypr transform 3 → Sway 90°)
+monitor=DP-10,2560x1440@60,3440x0,1,transform,3
 
-# Lenovo Group Limited 0x41AD
-monitor=eDP-1,1920x1200@60,5360x1640,1
-
+# Lenovo Group Limited (laptop panel off at dock)
+monitor=eDP-1,disable

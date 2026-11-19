@@ -1,0 +1,16 @@
+    "custom/bluetooth": {
+        "exec": "~/.config/ml4w/scripts/bluetooth-status.sh",
+        "return-type": "json",
+        "interval": 5,
+        "format": "{}",
+        "escape": false,
+        "tooltip": true,
+        "on-click": "~/.config/ml4w/scripts/bluetooth-open.sh",
+        "menu": "on-click-right",
+        "menu-file": "~/.config/waybar/bluetooth_menu.xml",
+        "menu-actions": {
+            "bt-toggle": "~/.config/ml4w/scripts/bluetooth-toggle.sh",
+            "bt-manager": "~/.config/ml4w/scripts/bluetooth-open.sh",
+            "bt-start": "systemctl start bluetooth || pkexec systemctl start bluetooth"
+        }
+    },

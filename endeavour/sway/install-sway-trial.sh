@@ -86,23 +86,31 @@ done
 link_path "$DOTFILES_DIR/sway/scripts/start-sway.sh" "$HOME/.local/bin/dotfiles-start-sway"
 
 DESKTOP_DIR="$HOME/.local/share/wayland-sessions"
-DESKTOP_FILE="$DESKTOP_DIR/sway-dotfiles.desktop"
-if [[ "$DRY_RUN" == 1 ]]; then
-    echo "  would write: $DESKTOP_FILE"
-else
-    mkdir -p "$DESKTOP_DIR" "$HOME/.local/bin" "$HOME/Pictures"
+mkdir -p "$DESKTOP_DIR" "$HOME/.local/bin" "$HOME/Pictures"
+# Shadow stock /usr/share/wayland-sessions/sway.desktop (DesktopNames=sway;wlroots
+# breaks xdg-desktop-portal / Firefox screen share).
+for DESKTOP_FILE in "$DESKTOP_DIR/sway.desktop" "$DESKTOP_DIR/sway-dotfiles.desktop"; do
+    if [[ "$DRY_RUN" == 1 ]]; then
+        echo "  would write: $DESKTOP_FILE"
+        continue
+    fi
+    name="Sway"
+    comment="i3-compatible Wayland compositor — dotfiles"
+    if [[ "$(basename "$DESKTOP_FILE")" == sway-dotfiles.desktop ]]; then
+        name="Sway (dotfiles)"
+    fi
     cat >"$DESKTOP_FILE" <<EOF
 [Desktop Entry]
-Name=Sway (dotfiles trial)
-Comment=i3-compatible Wayland compositor — dotfiles trial session
+Name=$name
+Comment=$comment
 Exec=$HOME/.local/bin/dotfiles-start-sway
 TryExec=$HOME/.local/bin/dotfiles-start-sway
 Type=Application
-DesktopNames=Sway
+DesktopNames=sway
 Keywords=tiling;wayland;i3;sway;
 EOF
     log "wrote $DESKTOP_FILE"
-fi
+done
 
 echo ""
 log "Done."

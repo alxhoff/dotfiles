@@ -6,6 +6,11 @@ CFG="${HOME}/.config/waybar"
 STYLE="${CFG}/style.css"
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-waybar"
 CONFIG_ENV="${HOME}/.config/dotfiles/endeavour/displays/config.env"
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+# shellcheck source=compositor.sh
+source "$SCRIPT_DIR/compositor.sh"
+compositor_hypr_env 2>/dev/null || true
 
 [[ -f "$CONFIG_ENV" ]] && source "$CONFIG_ENV"
 : "${WAYBAR_PRIMARY_PATTERN:=VX3276-QHD}"
@@ -16,8 +21,19 @@ mkdir -p "$RUNTIME"
 pkill -x waybar 2>/dev/null || true
 sleep 0.15
 
+if command -v hyprctl >/dev/null 2>&1; then
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+        if hyprctl monitors -j >/dev/null 2>&1; then
+            break
+        fi
+        sleep 0.25
+    done
+fi
+
 if ! command -v hyprctl >/dev/null 2>&1 || ! hyprctl monitors -j >/dev/null 2>&1; then
-    exec waybar -c "${CFG}/config-primary.jsonc" -s "$STYLE"
+    echo "waybar-launch: Hyprland IPC not available — not starting a workspaces-less bar." >&2
+    echo "Run again from a Hyprland session: $0" >&2
+    exit 1
 fi
 
 export CFG RUNTIME WAYBAR_PRIMARY_PATTERN WORK_WAYBAR_PRIMARY_PATTERN

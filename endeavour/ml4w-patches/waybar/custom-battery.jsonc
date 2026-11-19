@@ -1,0 +1,8 @@
+    "custom/battery": {
+        "exec": "~/.config/ml4w/scripts/battery-status.sh",
+        "return-type": "json",
+        "interval": 10,
+        "format": "{}",
+        "escape": false,
+        "tooltip": true
+    },

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Guake-style dropdown Spotify (+ Discord split when running).
+# Guake-style dropdown Spotify.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -22,12 +22,10 @@ else
 fi
 
 : "${DROPDOWN_CLASS:=spotify}"
-: "${DISCORD_CLASS:=discord}"
 : "${DROPDOWN_WORKSPACE:=spotify}"
 : "${DROPDOWN_SIZE:=100% 100%}"
 : "${DROPDOWN_MOVE:=0 0}"
 : "${DROPDOWN_MARGIN:=12}"
-: "${DROPDOWN_GAP:=16}"
 
 client_json() {
 	hyprctl clients -j 2>/dev/null || echo '[]'
@@ -136,13 +134,12 @@ for c in json.load(sys.stdin):
 	fi
 }
 
-layout_windows() {
+layout_window() {
 	local spotify_addr=$1
-	local discord_addr=${2:-}
-	local target_mon=$3
+	local target_mon=$2
 
-	export DROPDOWN_SIZE DROPDOWN_MOVE DROPDOWN_MARGIN DROPDOWN_GAP \
-		TARGET_MONITOR="$target_mon" SPOTIFY_ADDR="$spotify_addr" DISCORD_ADDR="$discord_addr"
+	export DROPDOWN_SIZE DROPDOWN_MOVE DROPDOWN_MARGIN \
+		TARGET_MONITOR="$target_mon" SPOTIFY_ADDR="$spotify_addr"
 	read -r -a rects <<<"$(python3 <<'PY'
 import json, os, subprocess
 
@@ -159,8 +156,6 @@ def effective_size(mon):
     return w, h
 
 target = os.environ.get("TARGET_MONITOR", "").strip()
-spotify = os.environ.get("SPOTIFY_ADDR", "").strip()
-discord = os.environ.get("DISCORD_ADDR", "").strip()
 monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"], text=True))
 mon = next((m for m in monitors if m["name"] == target), None)
 if not mon:
@@ -173,60 +168,28 @@ base_x = mon["x"] + margin
 base_y = mon["y"] + reserved_top + margin
 usable_w = eff_w - (margin * 2)
 usable_h = eff_h - reserved_top - (margin * 2)
-
-if discord:
-    gap = int(os.environ.get("DROPDOWN_GAP", "16"))
-    pane_w = (usable_w - gap) // 2
-    spotify_w = usable_w - gap - pane_w
-    discord_x = base_x
-    spotify_x = base_x + pane_w + gap
-    print(
-        pane_w, usable_h, discord_x, base_y,
-        spotify_w, usable_h, spotify_x, base_y,
-    )
-else:
-    size = os.environ.get("DROPDOWN_SIZE", "100% 100%").split()
-    move = os.environ.get("DROPDOWN_MOVE", "0 0").split()
-    w = min(pct(size[0], usable_w), usable_w)
-    h = min(pct(size[1], usable_h), usable_h)
-    x = base_x + pct(move[0], usable_w)
-    y = base_y + pct(move[1], usable_h)
-    print(w, h, x, y)
+size = os.environ.get("DROPDOWN_SIZE", "100% 100%").split()
+move = os.environ.get("DROPDOWN_MOVE", "0 0").split()
+w = min(pct(size[0], usable_w), usable_w)
+h = min(pct(size[1], usable_h), usable_h)
+x = base_x + pct(move[0], usable_w)
+y = base_y + pct(move[1], usable_h)
+print(w, h, x, y)
 PY
 )"
 
-	if [[ -n "$discord_addr" ]]; then
-		prepare_client "$discord_addr"
-		prepare_client "$spotify_addr"
-		local dw=${rects[0]} dh=${rects[1]} dx=${rects[2]} dy=${rects[3]}
-		local sw=${rects[4]} sh=${rects[5]} sx=${rects[6]} sy=${rects[7]}
-		hyprctl dispatch resizewindowpixel exact "$dw" "$dh",address:"$discord_addr" 2>/dev/null || true
-		hyprctl dispatch movewindowpixel exact "$dx" "$dy",address:"$discord_addr" 2>/dev/null || true
-		hyprctl dispatch resizewindowpixel exact "$sw" "$sh",address:"$spotify_addr" 2>/dev/null || true
-		hyprctl dispatch movewindowpixel exact "$sx" "$sy",address:"$spotify_addr" 2>/dev/null || true
-	else
-		prepare_client "$spotify_addr"
-		local w=${rects[0]} h=${rects[1]} x=${rects[2]} y=${rects[3]}
-		hyprctl dispatch resizewindowpixel exact "$w" "$h",address:"$spotify_addr" 2>/dev/null || true
-		hyprctl dispatch movewindowpixel exact "$x" "$y",address:"$spotify_addr" 2>/dev/null || true
-	fi
-}
-
-adopt_discord() {
-	local discord_addr=$1
-	[[ -n "$discord_addr" ]] || return 0
-	hyprctl dispatch movetoworkspacesilent "special:$DROPDOWN_WORKSPACE,address:$discord_addr" 2>/dev/null || true
-	prepare_client "$discord_addr"
+	prepare_client "$spotify_addr"
+	local w=${rects[0]} h=${rects[1]} x=${rects[2]} y=${rects[3]}
+	hyprctl dispatch resizewindowpixel exact "$w" "$h",address:"$spotify_addr" 2>/dev/null || true
+	hyprctl dispatch movewindowpixel exact "$x" "$y",address:"$spotify_addr" 2>/dev/null || true
 }
 
 if [[ "${1:-}" == relayout ]]; then
 	TARGET_MONITOR=$(primary_monitor_name)
 	[[ -n "$TARGET_MONITOR" ]] || exit 0
 	spotify_addr=$(client_addr "$DROPDOWN_CLASS" || true)
-	discord_addr=$(client_addr "$DISCORD_CLASS" || true)
-	[[ -n "$spotify_addr" || -n "$discord_addr" ]] || exit 0
-	[[ -n "$spotify_addr" ]] || spotify_addr=""
-	layout_windows "$spotify_addr" "$discord_addr" "$TARGET_MONITOR"
+	[[ -n "$spotify_addr" ]] || exit 0
+	layout_window "$spotify_addr" "$TARGET_MONITOR"
 	exit 0
 fi
 
@@ -240,7 +203,6 @@ for m in json.load(sys.stdin):
 ')
 
 open_before=$(special_open "$TARGET_MONITOR")
-discord_addr=$(client_addr "$DISCORD_CLASS" || true)
 
 if [[ "$open_before" != "yes" ]]; then
 	if [[ "$(has_spotify)" != "yes" ]]; then
@@ -260,14 +222,8 @@ if [[ "$open_before" != "yes" ]]; then
 	fi
 
 	hyprctl dispatch movetoworkspacesilent "special:$DROPDOWN_WORKSPACE,address:$spotify_addr" 2>/dev/null || true
-	if [[ -n "$discord_addr" ]]; then
-		adopt_discord "$discord_addr"
-	fi
-
-	# Size windows while the special workspace is still hidden to avoid a visible resize flash.
 	spotify_addr=$(client_addr "$DROPDOWN_CLASS")
-	discord_addr=$(client_addr "$DISCORD_CLASS" || true)
-	layout_windows "$spotify_addr" "$discord_addr" "$TARGET_MONITOR"
+	layout_window "$spotify_addr" "$TARGET_MONITOR"
 fi
 
 hyprctl dispatch focusmonitor "$TARGET_MONITOR"

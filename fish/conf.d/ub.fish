@@ -127,27 +127,35 @@ function _ub_launcher --description "Helper to enter/execute commands in Ubuntu 
 
         _ub_docker pull $image_name
 
-        _ub_docker run -d \
-            --privileged \
+        # Avoid --privileged and /dev:/dev: that exposes host /dev/dri. KiCad's
+        # OpenGL PCB canvas then shares the AMD GPU with Sway and has hard-frozen
+        # the machine. USB + existing loop nodes only; force software GL for X11 apps.
+        set -l run_args \
             --cap-add=SYS_ADMIN \
-            --device=/dev/loop-control \
-            --device=/dev/loop0 \
-            --device=/dev/loop1 \
-            --device=/dev/loop2 \
-            --device=/dev/loop3 \
-            --device=/dev/loop4 \
-            --device=/dev/loop5 \
-            --device=/dev/loop6 \
-            --device=/dev/loop7 \
+            --device-cgroup-rule \
+            'c 189:* rwm' \
             --name $container_name \
             --network host \
             --hostname "ubuntu-dev-$ub_version" \
             --add-host=host.docker.internal:host-gateway \
             -e DISPLAY=$real_display \
             -e XAUTHORITY=$xauth_path \
+            -e LIBGL_ALWAYS_SOFTWARE=1 \
+            -e GALLIUM_DRIVER=llvmpipe \
+            -e MESA_LOADER_DRIVER_OVERRIDE=llvmpipe \
             -v /tmp/.X11-unix:/tmp/.X11-unix \
-            -v "$home_dir:$home_dir" \
-            $image_name sleep infinity
+            -v /dev/bus/usb:/dev/bus/usb \
+            -v "$home_dir:$home_dir"
+        if test -e /dev/loop-control
+            set -a run_args --device=/dev/loop-control
+        end
+        for loopdev in /dev/loop*
+            if string match -qr '^/dev/loop[0-9]+$' -- $loopdev; and test -b $loopdev
+                set -a run_args --device=$loopdev
+            end
+        end
+
+        _ub_docker run -d $run_args $image_name sleep infinity
 
         if test $status -ne 0
             echo "Failed to create the container." >&2
@@ -180,10 +188,18 @@ function _ub_launcher --description "Helper to enter/execute commands in Ubuntu 
         set current_dir $home_dir
     end
 
+    # Software GL even on older containers that still have /dev/dri mounted.
+    set -l gl_env \
+        -e DISPLAY=$real_display \
+        -e XAUTHORITY=$xauth_path \
+        -e LIBGL_ALWAYS_SOFTWARE=1 \
+        -e GALLIUM_DRIVER=llvmpipe \
+        -e MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+
     if test (count $command_args) -gt 0
-        _ub_docker exec -it -e DISPLAY=$real_display -e XAUTHORITY=$xauth_path -u $user_name -w "$current_dir" $container_name $command_args
+        _ub_docker exec -it $gl_env -u $user_name -w "$current_dir" $container_name $command_args
     else
-        _ub_docker exec -it -e DISPLAY=$real_display -e XAUTHORITY=$xauth_path -u $user_name -w "$current_dir" $container_name fish
+        _ub_docker exec -it $gl_env -u $user_name -w "$current_dir" $container_name fish
     end
 end
 

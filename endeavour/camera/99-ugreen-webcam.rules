@@ -1,0 +1,7 @@
+# Re-apply UGREEN webcam exposure after USB plug-in.
+# Microdia UGREEN Camera (0c45:6369). Install: sudo ./endeavour/camera/install-ugreen-udev.sh
+#
+# ATTR{index}=="0" → capture node (not metadata). Triggers a per-user oneshot service.
+
+ACTION=="add", SUBSYSTEM=="video4linux", ATTRS{idVendor}=="0c45", ATTRS{idProduct}=="6369", ATTR{index}=="0", \
+  TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="dotfiles-ugreen-webcam.service"

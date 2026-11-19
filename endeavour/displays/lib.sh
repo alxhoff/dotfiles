@@ -43,16 +43,30 @@ link_display_profiles() {
 }
 
 detect_profile_name() {
-    local apply=$1
-    local detected
-    detected=$("$apply" detect 2>/dev/null) || detected=skip
+    local apply=$1 detected
+    detected=$("$apply" detect 2>/dev/null) || true
+    detected=${detected//$'\n'/}
     [[ -n "$detected" ]] || detected=skip
     printf '%s' "$detected"
+}
+
+apply_needs_refresh() {
+    local apply=$1 result
+    result=$("$apply" needs-refresh 2>/dev/null) || true
+    result=${result//$'\n'/}
+    [[ "$result" == yes ]]
 }
 
 debounce_running() {
     local debounce=$1
     [[ -f "$debounce" ]] && kill -0 "$(cat "$debounce")" 2>/dev/null
+}
+
+debounce_burst_stale() {
+    local burst_file=$1
+    local max=${2:-20}
+    [[ -f "$burst_file" ]] || return 1
+    (( $(date +%s) - $(cat "$burst_file") >= max ))
 }
 
 # Settle time before applying after hotplug (seconds).
@@ -75,9 +89,17 @@ hotplug_settle_sec() {
     if [[ "$detected" == laptop && ( "$current" == home || "$current" == work ) ]]; then
         echo 1
     elif [[ "$current" == laptop && ( "$detected" == work || "$detected" == home ) ]]; then
-        echo 2
-    elif [[ "$reason" == monitorremoved ]]; then
-        echo 1
+        echo 3
+    elif [[ "$detected" == skip && "$current" == laptop ]]; then
+        echo 3
+    elif [[ "$reason" == monitorremoved || "$reason" == output || "$reason" == monitoradded ]]; then
+        if [[ "$detected" == laptop && ( "$current" == home || "$current" == work ) ]]; then
+            echo 1
+        elif [[ "$current" == laptop || "$detected" == skip ]]; then
+            echo 3
+        else
+            echo "${HOTPLUG_SETTLE_SEC:-5}"
+        fi
     else
         echo "${HOTPLUG_SETTLE_SEC:-5}"
     fi

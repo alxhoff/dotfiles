@@ -1,16 +1,13 @@
-# Home dock — edit in nwg-displays, then re-save:
-#   ./capture-layout.sh home > profiles/home.hypr
+# Home dock — saved from Sway 2026-10-13 (laptop panel off).
+# Re-capture: arrange with nwg-displays, then update this file from live outputs.
 #
-# Connector names (DP-7, DP-10, …) are updated on apply using the # description lines.
-
-# Dell Inc. DELL UP2516D
-monitor=DP-7,2560x1440@60,1920x192,1,transform,1
+# Connector names (DP-7, DP-8, …) are remapped on apply using the # description lines.
 
 # ViewSonic Corporation VX3276-QHD
-monitor=DP-8,2560x1440@60,3360x0,1
+monitor=DP-8,2560x1440@60,149x0,1
 
-# Acer Technologies B246WL
-monitor=DP-9,1920x1200@60,5920x192,1,transform,1
+# Dell Inc. DELL UP2516D
+monitor=DP-7,2560x1440@60,149x1440,1
 
 # Lenovo Group Limited (laptop panel off at dock)
 monitor=eDP-1,disable

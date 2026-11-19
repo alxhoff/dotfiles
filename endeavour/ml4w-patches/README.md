@@ -47,5 +47,5 @@ Notable: `waybar-launch.sh`, `passthrough-waybar.sh`, `steamlink.sh` (`--windowe
 | Path | Purpose |
 |------|---------|
 | `waypaper/config.ini` | Wallpaper tool config |
-| `applications/com.valvesoftware.SteamLink.desktop` | Custom launcher → `steamlink.sh` |
+| `applications/com.valvesoftware.SteamLink.desktop` | Launcher → `steamlink.sh` (`--windowed`) |
 | `KEYBINDS.md` | Human-readable bind list |

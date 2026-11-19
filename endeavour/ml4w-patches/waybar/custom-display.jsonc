@@ -1,7 +1,7 @@
     "custom/display": {
         "exec": "~/.config/ml4w/scripts/display-status.sh",
         "return-type": "json",
-        "interval": 3,
+        "interval": 10,
         "format": "{}",
         "escape": false,
         "tooltip": true,
@@ -12,6 +12,7 @@
             "home": "~/.config/dotfiles/endeavour/displays/apply-display-profile.sh home",
             "work": "~/.config/dotfiles/endeavour/displays/apply-display-profile.sh work",
             "laptop": "~/.config/dotfiles/endeavour/displays/apply-display-profile.sh laptop",
+            "arrange": "~/.config/dotfiles/endeavour/displays/open-display-arranger.sh",
             "restart-listener": "~/.config/dotfiles/endeavour/displays/restart-display-listener.sh"
         }
     },

@@ -77,4 +77,18 @@ Packages remain installed unless you remove them with pacman.
 | `sway/config` | Main config |
 | `sway/config.d/*.conf` | Base, keybinds, rules, autostart |
 | `sway/scripts/start-sway.sh` | Session entry |
+| `sway/scripts/ensure-portals.sh` | xdg-desktop-portal + wlr ScreenCast for Firefox share |
+| `sway/xdg-desktop-portal/portals.conf` | Prefer wlr for ScreenCast/Screenshot |
 | `~/.local/share/wayland-sessions/sway-dotfiles.desktop` | Greeter entry |
+
+## Firefox / Google Chat screen share
+
+Empty monitor list usually means the portal ScreenCast backend is missing.
+
+```bash
+~/.config/sway/scripts/ensure-portals.sh
+# then fully quit and restart Firefox
+```
+
+Needs: `xdg-desktop-portal`, `xdg-desktop-portal-wlr`, `pipewire`, `wireplumber`.
+`XDG_CURRENT_DESKTOP` must be `sway` (not `sway;wlroots`).

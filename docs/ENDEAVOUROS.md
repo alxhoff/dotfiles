@@ -70,6 +70,18 @@ Keep **`~/git/Github`** vs **`~/git/GitHub`** spelling consistent — Cursor key
 spotify-adblock   # or bind in Hyprland keybinds
 ```
 
+## UGREEN webcam exposure
+
+Manual V4L2 exposure for the UGREEN USB camera (avoids auto over-exposure). Autostart on Sway/Hyprland via `apply-ugreen-webcam.sh`.
+
+```bash
+./endeavour/link-configs.sh   # links script + seeds ~/.config/ml4w/ugreen-webcam.env
+~/.config/ml4w/scripts/apply-ugreen-webcam.sh --show
+# Too dark: raise EXPOSURE_TIME (e.g. 150). Too bright: lower (e.g. 100).
+# Optional re-apply on USB plug:
+sudo ./endeavour/camera/install-ugreen-udev.sh
+```
+
 ## Useful commands
 
 ```bash

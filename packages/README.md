@@ -48,6 +48,12 @@ Order: **pacman** → **yay** (auto-installed if needed) → **flatpak** → pip
 
 Manjaro-only packages (`manjaro-*`, `mhwd`, `pamac`) are skipped automatically for AUR.
 
+After the Flatpak apps are installed, permission overrides from
+`packages/selected/flatpak-overrides.list` are applied (`<app-id> <args...>`, one
+per line). KiCad needs `--socket=wayland` there: without it it falls back to
+XWayland, where pointer warping is ignored and drag-panning jumps a whole canvas
+width at the window edge.
+
 ## Files to commit
 
 - `packages/selected/*.list` — your choices

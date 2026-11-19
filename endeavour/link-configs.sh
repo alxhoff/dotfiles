@@ -144,6 +144,16 @@ install_example_if_missing \
     "$PATCHES/ml4w/settings/dropdown-spotify.env.example" \
     "${HOME}/.config/ml4w/dropdown-spotify.env"
 
+# --- UGREEN webcam exposure ---
+CAMERA="$DOTFILES_DIR/endeavour/camera"
+if [[ -f "$CAMERA/apply-ugreen-webcam.sh" ]]; then
+    [[ "$DRY_RUN" == 1 ]] || chmod +x "$CAMERA/apply-ugreen-webcam.sh" "$CAMERA/install-ugreen-udev.sh"
+    link_path "$CAMERA/apply-ugreen-webcam.sh" "$ML4W_CFG/ml4w/scripts/apply-ugreen-webcam.sh"
+fi
+install_example_if_missing \
+    "$CAMERA/ugreen-webcam.env.example" \
+    "${HOME}/.config/ml4w/ugreen-webcam.env"
+
 mkdir -p "${HOME}/.config/ml4w/settings"
 if [[ -f "$PATCHES/ml4w/settings/waybar-quicklinks.json" ]]; then
     link_path "$PATCHES/ml4w/settings/waybar-quicklinks.json" \
@@ -152,7 +162,7 @@ fi
 
 # --- Waybar (static files symlinked; modules.json/style.css patched by apply-ml4w-patches.sh) ---
 mkdir -p "$ML4W_CFG/waybar"
-for f in config-primary.jsonc config-secondary.jsonc network_menu.xml display_menu.xml; do
+for f in config-primary.jsonc config-secondary.jsonc network_menu.xml display_menu.xml bluetooth_menu.xml; do
     [[ -f "$PATCHES/waybar/$f" ]] || continue
     link_path "$PATCHES/waybar/$f" "$ML4W_CFG/waybar/$f"
 done

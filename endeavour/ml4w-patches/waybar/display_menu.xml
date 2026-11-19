@@ -25,6 +25,11 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="arrange">
+        <property name="label">Arrange monitors…</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkSeparatorMenuItem" id="delimiter2"/>
     </child>
     <child>

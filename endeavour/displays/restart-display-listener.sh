@@ -20,6 +20,13 @@ PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-listener.pid"
 LOG="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-listener.log"
 DEBOUNCE="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-debounce.pid"
 
+if [[ -f "$PIDFILE" ]]; then
+	old_pid=$(cat "$PIDFILE" 2>/dev/null || true)
+	if [[ -n "$old_pid" ]]; then
+		kill "$old_pid" 2>/dev/null || true
+		pkill -P "$old_pid" 2>/dev/null || true
+	fi
+fi
 pkill -f 'displays/hypr-display-listener.sh' 2>/dev/null || true
 pkill -f 'displays/sway-display-listener.sh' 2>/dev/null || true
 if [[ -f "$DEBOUNCE" ]]; then
@@ -27,14 +34,20 @@ if [[ -f "$DEBOUNCE" ]]; then
 	rm -f "$DEBOUNCE"
 fi
 rm -f "$PIDFILE"
-sleep 0.5
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+	pgrep -f 'displays/(hypr|sway)-display-listener.sh' >/dev/null || break
+	sleep 0.2
+done
+sleep 0.3
 
 nohup "$LISTENER" >>"$LOG" 2>&1 &
 disown
-sleep 1
-if [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
-	echo "listener started (pid $(cat "$PIDFILE"), log: $LOG)"
-else
-	echo "listener failed to start — see $LOG" >&2
-	exit 1
-fi
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+	if [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+		echo "listener started (pid $(cat "$PIDFILE"), log: $LOG)"
+		exit 0
+	fi
+	sleep 0.2
+done
+echo "listener failed to start — see $LOG" >&2
+exit 1

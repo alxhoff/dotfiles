@@ -19,14 +19,26 @@ function fa
     find . -name "$argv" -exec realpath {} \; 2>/dev/null
 end
 
+function __fish_clipboard_set
+    if type -q wl-copy
+        printf '%s' "$argv" | wl-copy
+    else if command -q xclip
+        printf '%s' "$argv" | xclip -selection clipboard
+    else if command -q xsel
+        printf '%s' "$argv" | xsel --clipboard
+    else
+        echo "Error: wl-copy, xclip, or xsel required for clipboard." >&2
+        return 1
+    end
+end
+
 function fc
     # Run find with the arguments and redirect errors to /dev/null
     set result (find . -name $argv 2>/dev/null)
 
     # Check if there is any result
     if test -n "$result"
-        # Save the result to the clipboard
-        echo "$result" | xclip -selection clipboard
+        __fish_clipboard_set "$result"
         echo "Copied to clipboard:"
         echo "$result"
     else
@@ -184,15 +196,18 @@ function catc
         return 1
     end
 
-    # Use xclip or xsel to copy the file content
-    if command -v xclip > /dev/null
+    # Wayland: wl-copy; X11 fallback: xclip/xsel
+    if type -q wl-copy
+        cat $argv[1] | wl-copy
+        echo "File copied to clipboard using wl-copy."
+    else if command -q xclip
         cat $argv[1] | xclip -selection clipboard
         echo "File copied to clipboard using xclip."
-    else if command -v xsel > /dev/null
+    else if command -q xsel
         cat $argv[1] | xsel --clipboard
         echo "File copied to clipboard using xsel."
     else
-        echo "Error: xclip or xsel is required but not installed."
+        echo "Error: wl-copy, xclip, or xsel is required but not installed."
         return 1
     end
 end
@@ -255,6 +270,55 @@ function gcp
     end
 
     echo "All commits cherry-picked successfully."
+end
+
+function gca
+    # Amend HEAD: drop the last two lines of the commit message
+    # (usually a blank line + Cursor's Co-authored-by trailer).
+    if not git rev-parse --is-inside-work-tree >/dev/null 2>&1
+        echo "Not a git repository." >&2
+        return 1
+    end
+
+    set -l tmp (mktemp)
+    set -l cleaned (mktemp)
+    git log -1 --pretty=%B >$tmp
+
+    set -l n (wc -l <$tmp | string trim)
+    if test "$n" -lt 2
+        echo "Commit message has fewer than 2 lines; nothing to strip." >&2
+        rm -f $tmp $cleaned
+        return 1
+    end
+
+    head -n -2 $tmp >$cleaned
+    # Drop any leftover trailing blank lines from %B / trailer spacing.
+    while test -s $cleaned
+        set -l last (tail -n 1 $cleaned)
+        if test -n "$last"
+            break
+        end
+        head -n -1 $cleaned >$cleaned.trim
+        mv $cleaned.trim $cleaned
+    end
+
+    if not test -s $cleaned
+        echo "Refusing to amend: message would be empty." >&2
+        rm -f $tmp $cleaned
+        return 1
+    end
+
+    echo "Amending commit message (removed last 2 lines):"
+    echo "--- before ---"
+    cat $tmp
+    echo "--- after ----"
+    cat $cleaned
+    echo "--------------"
+
+    git commit --amend -F $cleaned
+    set -l st $status
+    rm -f $tmp $cleaned
+    return $st
 end
 
 function windows

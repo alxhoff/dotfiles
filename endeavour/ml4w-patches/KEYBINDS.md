@@ -3,7 +3,7 @@
 - `Alt+Return` — Terminal (kitty)
 - `Alt+Shift+Return` — Terminal with fish `ub`
 - `Alt+F12` — Dropdown terminal (Guake-style; press again to hide)
-- `Alt+F11` — Dropdown Spotify (toggle; splits 50/50 with Discord when it is running)
+- `Alt+F11` — Dropdown Spotify (toggle)
 - `Alt+Shift+Q` — Close window
 - `Alt+D` — App launcher (rofi)
 - `Alt+O` — File finder (rofi filebrowser)
@@ -46,6 +46,6 @@
 - `Alt+Ctrl+M` — Pavucontrol
 - `Print` — Screenshot (full screen)
 
-Power menu (`Alt+Shift+P`): **l** lock · **s** suspend · **e** logout · **h** hibernate (battery only) · **r** reboot · **Shift+s** shutdown. Waybar power icon (wlogout): **u** suspend. Auto-suspend after 30 min idle skips when on external power.
+Power menu (`Alt+Shift+P`): **l** lock · **s** suspend · **e** logout · **h** hibernate (battery only). Reboot/shutdown only via Waybar power icon / rofi powermenu (no hotkeys — too easy to hit by accident). Idle: lock ~5 min; home/laptop auto-suspend ~15 min after lock (also on AC). **Work dock:** lock only — stays awake (no suspend). Unlocked + plugged in: idle suspend skipped.
 
 Display menu (`Alt+X`): **w** work · **h** home · **l** laptop

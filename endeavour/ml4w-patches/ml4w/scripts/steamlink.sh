@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-# --windowed keeps the mouse from being trapped while streaming.
+# Stock Steam Link + --windowed (avoids mouse capture traps on Wayland).
 exec /usr/bin/steamlink --windowed "$@"

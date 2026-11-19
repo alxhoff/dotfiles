@@ -6,13 +6,16 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=compositor.sh
 source "$SCRIPT_DIR/compositor.sh"
 
+sway_mode() {
+    swaymsg -t get_binding_state 2>/dev/null \
+        | python3 -c 'import json,sys; print(json.load(sys.stdin).get("name","default"))' 2>/dev/null \
+        || echo default
+}
+
 if compositor_is_sway; then
-    flag="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-sway-passthrough"
-    if [[ -f "$flag" ]]; then
-        rm -f "$flag"
+    if [[ "$(sway_mode)" == "passthrough" ]]; then
         swaymsg mode default
     else
-        : >"$flag"
         swaymsg mode passthrough
     fi
     exit 0

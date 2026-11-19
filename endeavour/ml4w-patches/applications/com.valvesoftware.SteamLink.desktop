@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Steam Link
-Comment=Stream games from another computer with Steam (Hyprland-friendly launcher)
+Comment=Stream games from another computer with Steam
 Exec=@HOME@/.config/ml4w/scripts/steamlink.sh %u
 Icon=com.valvesoftware.SteamLink
 Terminal=false

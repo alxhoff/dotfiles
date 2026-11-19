@@ -9,6 +9,11 @@ source "$SCRIPT_DIR/config.env"
 source "$SCRIPT_DIR/lib.sh"
 
 PROFILE=${1:-auto}
+MANUAL=0
+case "$PROFILE" in
+    auto|detect|needs-refresh|recover) ;;
+    *) MANUAL=1 ;;
+esac
 PROFILES_DIR=$(resolve_profiles_dir "$SCRIPT_DIR")
 STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-profile"
 MIGRATE="$SCRIPT_DIR/migrate-session-sway.sh"
@@ -16,8 +21,22 @@ WAYBAR_LAUNCH="${HOME}/.config/sway/scripts/waybar-launch.sh"
 WALLPAPER_RESTORE="${HOME}/.config/sway/scripts/wallpaper-restore.sh"
 DROPDOWN_TERM="${HOME}/.config/ml4w/scripts/dropdown-terminal.sh"
 DROPDOWN_SPOTIFY="${HOME}/.config/ml4w/scripts/dropdown-spotify.sh"
+REFRESH="${HOME}/.config/ml4w/scripts/refresh-session-layouts.sh"
+REFRESH_FLAG="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-needs-refresh"
 
 log() { echo "displays(sway): $*"; }
+
+schedule_session_refresh() {
+    if pidof swaylock >/dev/null 2>&1; then
+        touch "$REFRESH_FLAG"
+        log "deferring layout refresh until unlock"
+        return 0
+    fi
+    if [[ -x "$REFRESH" ]]; then
+        log "refreshing session layouts"
+        "$REFRESH" || true
+    fi
+}
 
 require_sway() {
     command -v swaymsg >/dev/null || { log "swaymsg missing"; exit 1; }
@@ -26,7 +45,7 @@ require_sway() {
 
 main() {
     require_sway
-    export PROFILE PROFILES_DIR STATE_FILE LAPTOP_PATTERN MIGRATE \
+    export PROFILE PROFILES_DIR STATE_FILE LAPTOP_PATTERN MIGRATE MANUAL \
         HOME_DOCK_DESCRIPTIONS WORK_DOCK_DESCRIPTIONS \
         WAYBAR_PRIMARY_PATTERN WORK_WAYBAR_PRIMARY_PATTERN SCRIPT_DIR
     local apply_rc=0
@@ -38,6 +57,7 @@ import sys
 from pathlib import Path
 
 profile = os.environ["PROFILE"]
+manual = os.environ.get("MANUAL", "0") == "1"
 profiles_dir = Path(os.environ["PROFILES_DIR"])
 state_file = Path(os.environ["STATE_FILE"])
 script_dir = Path(os.environ["SCRIPT_DIR"])
@@ -82,6 +102,9 @@ def detect_profile():
     connected = externals(outputs(all_outputs=True))
     live = externals(active)
     if not live:
+        edp_out = next((o for o in outputs(all_outputs=True) if edp in o.get("name", "")), None)
+        if edp_out and not edp_out.get("active"):
+            return "laptop"
         current = state_file.read_text().strip() if state_file.exists() else ""
         if current in ("home", "work"):
             return "laptop"
@@ -101,7 +124,8 @@ def detect_profile():
         matched = sum(1 for p in parts if p in active_descs)
         return 0 < matched < len(parts)
 
-    if dock_match("HOME_DOCK_DESCRIPTIONS", 3):
+    # Match when every configured home description is present (count from config.env).
+    if dock_match("HOME_DOCK_DESCRIPTIONS", max(1, len(dock_parts("HOME_DOCK_DESCRIPTIONS")))):
         return "home"
     if dock_match("WORK_DOCK_DESCRIPTIONS", 2):
         return "work"
@@ -210,9 +234,78 @@ def to_swaymsg(spec):
         args.extend(["position", str(spec["x"]), str(spec["y"])])
     else:
         args.extend(["position", "auto"])
-    if spec["transform"] != "normal":
-        args.extend(["transform", spec["transform"]])
+    # Always set transform — omitting "normal" leaves a prior profile's rotation (e.g. work → home).
+    args.extend(["transform", spec["transform"]])
     return args
+
+
+def profile_disables_laptop(prof_file: Path):
+    for line in prof_file.read_text().splitlines():
+        body = line.strip()
+        if not body.startswith("monitor="):
+            continue
+        if "disable" in body and edp in body:
+            return True
+    return False
+
+
+def laptop_output_active():
+    for o in outputs():
+        if edp in o.get("name", "") and o.get("active"):
+            return o["name"]
+    return None
+
+
+def find_primary_output(prof):
+    patterns = []
+    if prof == "work":
+        patterns.append(os.environ.get("WORK_WAYBAR_PRIMARY_PATTERN", ""))
+    else:
+        patterns.append(os.environ.get("WAYBAR_PRIMARY_PATTERN", ""))
+    patterns.extend(
+        [
+            os.environ.get("WORK_WAYBAR_PRIMARY_PATTERN", ""),
+            os.environ.get("WAYBAR_PRIMARY_PATTERN", ""),
+        ]
+    )
+    patterns = [p.strip() for p in patterns if p.strip()]
+    active = [o for o in outputs() if o.get("active") and edp not in o.get("name", "")]
+    for pattern in patterns:
+        hit = next((o for o in active if pattern in desc(o)), None)
+        if hit:
+            return hit["name"]
+    if not active:
+        return None
+    return max(active, key=lambda o: o["rect"]["width"] * o["rect"]["height"])["name"]
+
+
+def migrate_off_laptop_if_needed(prof):
+    prof_file = profiles_dir / f"{prof}.hypr"
+    if not profile_disables_laptop(prof_file):
+        return
+    laptop = laptop_output_active()
+    if not laptop:
+        return
+    primary = find_primary_output(prof)
+    if not primary:
+        return
+    migrate = os.environ.get("MIGRATE", "")
+    if not migrate or not os.access(migrate, os.X_OK):
+        return
+    log(f"moving session off {laptop} → {primary} before disabling internal panel")
+    subprocess.run([migrate, primary], check=False)
+
+
+def disable_extra_outputs(specs):
+    """Turn off active outputs not enabled by this profile."""
+    keep = {s["name"] for s in specs if not s["disable"]}
+    for o in outputs(all_outputs=True):
+        name = o["name"]
+        if name in keep:
+            continue
+        if o.get("active"):
+            log(f"disabling extra output {name}")
+            sway("output", name, "disable")
 
 
 def apply_profile(prof):
@@ -224,12 +317,14 @@ def apply_profile(prof):
     if not specs:
         log(f"no monitor lines in {prof_file}")
         raise SystemExit(1)
+    migrate_off_laptop_if_needed(prof)
     # Position external monitors before disabling the laptop panel.
     specs.sort(key=lambda s: (s["disable"], s["name"]))
     for spec in specs:
         args = to_swaymsg(spec)
         log(f"swaymsg {' '.join(args)}")
         sway(*args)
+    disable_extra_outputs(specs)
     state_file.write_text(prof)
     log(f"applied {prof}")
 
@@ -285,9 +380,14 @@ if profile == "detect":
 
 if profile == "needs-refresh":
     prof = detect_profile()
+    current = state_file.read_text().strip() if state_file.exists() else ""
     if prof == "skip":
+        for candidate in ("work", "home"):
+            if layout_drifts(candidate):
+                print("yes")
+                raise SystemExit(2)
         print("no")
-    elif prof != (state_file.read_text().strip() if state_file.exists() else ""):
+    elif prof != current:
         print("yes")
     elif layout_drifts(prof):
         print("yes")
@@ -312,8 +412,11 @@ if profile == "auto":
         raise SystemExit(2)
 
 if profile == "laptop" and dock_outputs_present() == "yes":
-    log("refusing laptop apply — externals connected")
-    raise SystemExit(2)
+    if manual:
+        log("manual laptop — will disable external monitors")
+    else:
+        log("refusing laptop apply — externals connected")
+        raise SystemExit(2)
 
 if profile not in ("home", "work", "laptop", "recover"):
     log(f"unknown profile: {profile}")
@@ -334,6 +437,36 @@ PY
     fi
 
     applied_profile=$(cat "$STATE_FILE" 2>/dev/null || true)
+    if [[ "$applied_profile" == home || "$applied_profile" == work ]]; then
+        primary_mon=$(
+            swaymsg -t get_outputs | python3 -c "
+import json, os, sys
+edp = os.environ.get('LAPTOP_PATTERN', 'eDP')
+patterns = [p for p in (
+    os.environ.get('WAYBAR_PRIMARY_PATTERN', ''),
+    os.environ.get('WORK_WAYBAR_PRIMARY_PATTERN', ''),
+) if p.strip()]
+prof = sys.argv[1]
+if prof == 'work':
+    patterns = [os.environ.get('WORK_WAYBAR_PRIMARY_PATTERN', '')] + patterns
+else:
+    patterns = [os.environ.get('WAYBAR_PRIMARY_PATTERN', '')] + patterns
+patterns = [p.strip() for p in patterns if p.strip()]
+active = [o for o in json.load(sys.stdin) if o.get('active') and edp not in o.get('name', '')]
+for pat in patterns:
+    hit = next((o for o in active if pat in f\"{o.get('make','')} {o.get('model','')}\"), None)
+    if hit:
+        print(hit['name'])
+        raise SystemExit(0)
+if active:
+    print(max(active, key=lambda o: o['rect']['width'] * o['rect']['height'])['name'])
+" "$applied_profile" 2>/dev/null || true
+        )
+        if [[ -n "$primary_mon" ]]; then
+            swaymsg focus output "$primary_mon" 2>/dev/null || true
+        fi
+        schedule_session_refresh
+    fi
     if [[ "$applied_profile" == laptop ]]; then
         laptop_mon=$(
             swaymsg -t get_outputs | python3 -c "
@@ -364,7 +497,9 @@ for o in json.load(sys.stdin):
         log "relaunching waybar"
         "$WAYBAR_LAUNCH" &
     fi
-    if [[ -x "$WALLPAPER_RESTORE" ]]; then
+    if pidof swaylock >/dev/null 2>&1; then
+        touch "$REFRESH_FLAG"
+    elif [[ -x "$WALLPAPER_RESTORE" ]]; then
         "$WALLPAPER_RESTORE" &
     fi
     for script in "$DROPDOWN_TERM" "$DROPDOWN_SPOTIFY"; do

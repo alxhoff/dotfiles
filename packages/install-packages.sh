@@ -83,6 +83,19 @@ install_flatpak() {
         log "flatpak apps: ${#apps[@]}"
         run flatpak install -y "${apps[@]}"
     fi
+    apply_flatpak_overrides
+}
+
+apply_flatpak_overrides() {
+    local file="$SEL/flatpak-overrides.list"
+    [[ -f "$file" ]] || return 0
+    local app args
+    while read -r app args; do
+        [[ -n "$app" ]] || continue
+        log "flatpak override: $app $args"
+        # shellcheck disable=SC2086
+        run flatpak override --user $args "$app"
+    done < <(read_list "$file")
 }
 
 install_pip() {

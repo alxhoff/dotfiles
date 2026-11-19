@@ -2,13 +2,19 @@
 # Apply a saved monitor profile (home / laptop / work).
 set -euo pipefail
 
+PROFILE=${1:-auto}
+MANUAL=0
+case "$PROFILE" in
+    auto|detect|needs-refresh|recover) ;;
+    *) MANUAL=1 ;;
+esac
+
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=endeavour/displays/config.env
 source "$SCRIPT_DIR/config.env"
 # shellcheck source=endeavour/displays/lib.sh
 source "$SCRIPT_DIR/lib.sh"
 
-PROFILE=${1:-auto}
 PROFILES_DIR=$(resolve_profiles_dir "$SCRIPT_DIR")
 MONITORS_CONF="${HOME}/.config/hypr/monitors.conf"
 STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-profile"
@@ -187,7 +193,9 @@ def partial_dock(env_key):
     matched = sum(1 for p in parts if p in active_descs)
     return 0 < matched < len(parts)
 
-if dock_match("HOME_DOCK_DESCRIPTIONS", 3):
+# Match when every configured home description is present (count from config.env).
+_home_n = max(1, len(dock_parts("HOME_DOCK_DESCRIPTIONS")))
+if dock_match("HOME_DOCK_DESCRIPTIONS", _home_n):
     print("home")
 elif dock_match("WORK_DOCK_DESCRIPTIONS", 2):
     print("work")
@@ -480,9 +488,12 @@ main() {
     case "$PROFILE" in
         home|work) resolve_and_apply "$PROFILE" || exit 1 ;;
         laptop)
-            if [[ "$(dock_outputs_present)" == yes ]]; then
+            if [[ "$(dock_outputs_present)" == yes && "$MANUAL" -eq 0 ]]; then
                 log "refusing laptop apply — external monitors connected"
                 exit 0
+            fi
+            if [[ "$MANUAL" -eq 1 && "$(dock_outputs_present)" == yes ]]; then
+                log "manual laptop — applying internal panel only"
             fi
             resolve_and_apply "$PROFILE" || exit 1
             ;;

@@ -4,11 +4,17 @@ arm-none-eabi-binutils
 arm-none-eabi-gcc
 arm-none-eabi-gdb
 arm-none-eabi-newlib
+avahi
+blueman
 chromium
 clang
 cmake
 cpio
 ctags
+cups
+cups-browsed
+cups-filters
+cups-pk-helper
 darktable
 deluge
 discord
@@ -41,7 +47,9 @@ networkmanager-openvpn
 networkmanager-vpnc
 nfs-utils
 nmap
+nwg-displays
 nodejs
+nss-mdns
 npm
 okular
 openocd
@@ -58,6 +66,7 @@ sshpass
 steam
 stlink
 sysfsutils
+system-config-printer
 tailscale
 terminus-font
 texinfo
@@ -85,6 +94,7 @@ vim
 vlc
 wget
 which
+wtype
 xfce4-terminal
 xterm
 zip

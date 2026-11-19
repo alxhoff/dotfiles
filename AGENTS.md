@@ -49,7 +49,7 @@ Do **not** edit ML4W files in place without also updating `ml4w-patches/` — ch
 | Cursor IDE tiling | `ml4w-patches/hypr/conf/windowrules-dotfiles.conf` | `cursor` class forced tiled (was floating → extra top gap) |
 | Autostart | `ml4w-patches/hypr/conf/autostart.conf` | waybar-launch, hyprpaper, waypaper, dunst, cliphist, hypridle, nm-applet, display listener |
 | Passthrough (games / Steam Link) | `binds-dotfiles.conf` | `Alt+Esc` toggles; `Alt+Ctrl+G` game mode; `Alt+Ctrl+U` ungrab helper |
-| Steam Link | `ml4w/scripts/steamlink*.sh`, `.local/share/applications/com.valvesoftware.SteamLink.desktop` | **`--windowed`** fixes mouse captive on Wayland; package: AUR `steamlink` |
+| Steam Link | `ml4w/scripts/steamlink.sh` | Thin `--windowed` wrapper; package: AUR `steamlink` |
 | WoW Classic (local Proton) | `ml4w/scripts/wow-classic.sh`, `ml4w/settings/wow-classic.env.example` | Deck-style: Battle.net as non-Steam game + GE-Proton; `wow-classic.sh setup` |
 
 ## Dual Waybar (per monitor)
@@ -113,6 +113,8 @@ Lists: `packages/recommended/pacman.list`, `packages/selected/`, `packages/selec
 - **Vim plugins** — submodule + `PlugInstall`.
 - **Cursor workspace repair** after disk migration — `./migrate/fix-cursor-workspaces.sh` (Cursor must be quit). See `migrate/SESSION-LOG.md`.
 - **Spotify adblock** — manual build; see `docs/spotify-adblock.md`.
+- **DNS lock** (ignore router NordVPN DHCP DNS) — re-run `sudo ./endeavour/network/install-dns-lock.sh` after adding new Wi‑Fi profiles if needed.
+- **UGREEN webcam exposure** — `~/.config/ml4w/scripts/apply-ugreen-webcam.sh`; tune `EXPOSURE_TIME` in `~/.config/ml4w/ugreen-webcam.env`. Optional on-plug: `sudo ./endeavour/camera/install-ugreen-udev.sh`.
 
 ## Troubleshooting
 

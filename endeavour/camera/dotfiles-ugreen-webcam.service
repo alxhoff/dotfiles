@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply UGREEN webcam V4L2 exposure (dotfiles)
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/ml4w/scripts/apply-ugreen-webcam.sh
+# Brief delay so video node settles after USB add
+ExecStartPre=/bin/sleep 1
+
+[Install]
+WantedBy=default.target

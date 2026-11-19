@@ -34,8 +34,8 @@ Listener starts from Hyprland autostart (`restart-display-listener.sh`). On plug
 ./restart-display-listener.sh
 ```
 
-**Alt+X** → H / L / W — home / laptop / work  
-**Waybar** display icon — same + restart listener
+**Alt+X** → A / H / L / W — arrange monitors / home / laptop / work  
+**Waybar** display icon — same + restart listener + **Arrange monitors…**
 
 **Undock / black panel:** Alt+X → L, Waybar → Laptop, or `./apply-display-profile.sh laptop`
 

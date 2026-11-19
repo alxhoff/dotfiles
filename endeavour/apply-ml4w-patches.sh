@@ -63,6 +63,16 @@ if [[ -f "$PATCHES/applications/com.valvesoftware.SteamLink.desktop" ]]; then
         >"${HOME}/.local/share/applications/com.valvesoftware.SteamLink.desktop"
     log "applications/com.valvesoftware.SteamLink.desktop"
 fi
+if [[ -f "$PATCHES/applications/spotify.desktop" ]]; then
+    install -Dm644 "$PATCHES/applications/spotify.desktop" \
+        "${HOME}/.local/share/applications/spotify.desktop"
+    log "applications/spotify.desktop (adblock preload)"
+fi
+if [[ -f "$PATCHES/applications/ml4w-battle-net.desktop" ]]; then
+    sed "s|@HOME@|$HOME|g" "$PATCHES/applications/ml4w-battle-net.desktop" \
+        >"${HOME}/.local/share/applications/ml4w-battle-net.desktop"
+    log "applications/ml4w-battle-net.desktop (rofi drun)"
+fi
 
 MODULES="$ML4W_CFG/waybar/modules.json"
 if [[ -f "$MODULES" ]]; then
@@ -119,7 +129,9 @@ for name, file in (
     ("hyprland/workspaces", "hyprland-workspaces.jsonc"),
     ("hyprland/window", "hyprland-window.jsonc"),
     ("custom/network", "custom-network.jsonc"),
+    ("custom/bluetooth", "custom-bluetooth.jsonc"),
     ("custom/display", "custom-display.jsonc"),
+    ("custom/battery", "custom-battery.jsonc"),
     ("custom/exit", "custom-exit.jsonc"),
     ("custom/appmenu", "custom-appmenu.jsonc"),
     ("custom/passthrough", "custom-passthrough.jsonc"),
@@ -147,7 +159,9 @@ for name, file in (
         "temperature",
         "custom/passthrough",
         "custom/network",
+        "custom/bluetooth",
         "custom/display",
+        "custom/battery",
         "custom/media-prev",
         "custom/media-play",
         "custom/media-next",

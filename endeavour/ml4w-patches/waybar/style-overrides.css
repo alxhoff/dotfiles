@@ -220,6 +220,7 @@ window#waybar {
 
 #connect #network,
 #connect #custom-network,
+#connect #custom-bluetooth,
 #connect #custom-display,
 #connect #network.ethernet,
 #connect #network.wifi,
@@ -228,9 +229,16 @@ window#waybar {
 #connect #custom-network.ethernet,
 #connect #custom-network.vpn,
 #connect #custom-network.disconnected,
+#connect #custom-bluetooth.on,
+#connect #custom-bluetooth.off,
+#connect #custom-bluetooth.disabled,
+#connect #custom-bluetooth.connected,
 #connect #battery,
+#connect #custom-battery,
 #connect #battery.charging,
-#connect #battery.plugged {
+#connect #custom-battery.charging,
+#connect #battery.plugged,
+#connect #custom-battery.plugged {
     background: transparent;
     background-color: transparent;
     border-radius: 0;
@@ -246,11 +254,21 @@ window#waybar {
 
 #connect #network,
 #connect #custom-network,
+#connect #custom-bluetooth,
 #connect #custom-display {
     padding: 2px 12px;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 13px;
     letter-spacing: 0.03em;
+}
+
+#connect #custom-bluetooth.off,
+#connect #custom-bluetooth.disabled {
+    opacity: 0.55;
+}
+
+#connect #custom-bluetooth.connected {
+    color: #7aa2f7;
 }
 
 #connect #custom-display.mismatch {
@@ -274,7 +292,12 @@ window#waybar {
     padding-right: 10px;
 }
 
-#connect #battery.critical:not(.charging) {
+#connect #custom-battery {
+    padding-right: 10px;
+}
+
+#connect #battery.critical:not(.charging),
+#connect #custom-battery.critical:not(.charging) {
     color: #f07178;
     background: transparent;
     background-color: transparent;
@@ -291,6 +314,8 @@ window#waybar {
     border: 3px solid rgba(255, 255, 255, 0.88);
 }
 
+#time #custom-display,
+#time #custom-display.mismatch,
 #time #pulseaudio,
 #time #pulseaudio.muted,
 #time #tray,
@@ -307,6 +332,18 @@ window#waybar {
     font-weight: 400;
     letter-spacing: 0.02em;
     opacity: 1;
+}
+
+#time #custom-display {
+    font-family: "Fira Sans", "Fira Sans Semibold", "Font Awesome 7 Free", "Font Awesome 6 Free", FontAwesome, sans-serif;
+    padding: 2px 12px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+}
+
+#time #custom-display.mismatch {
+    color: #e6c07b;
 }
 
 #time #pulseaudio,
@@ -516,6 +553,8 @@ window#waybar.secondary #time {
     border: 3px solid rgba(255, 255, 255, 0.88);
 }
 
+window#waybar.secondary #time #custom-display,
+window#waybar.secondary #time #custom-display.mismatch,
 window#waybar.secondary #time #pulseaudio,
 window#waybar.secondary #time #pulseaudio.muted,
 window#waybar.secondary #time #tray,
@@ -530,6 +569,13 @@ window#waybar.secondary #time #clock {
 
 window#waybar.secondary #time #tray {
     padding: 2px 4px;
+}
+
+window#waybar.secondary #time #custom-display {
+    font-family: "Fira Sans", "Fira Sans Semibold", "Font Awesome 7 Free", "Font Awesome 6 Free", FontAwesome, sans-serif;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 window#waybar.secondary #time #pulseaudio,

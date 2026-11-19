@@ -2,3 +2,9 @@
 x-scheme-handler/http=firefox.desktop
 x-scheme-handler/https=firefox.desktop
 text/html=firefox.desktop
+application/pdf=okularApplication_pdf.desktop
+application/x-partial-download=vlc.desktop
+
+[Added Associations]
+application/pdf=okularApplication_pdf.desktop;
+application/x-partial-download=vlc.desktop;

@@ -1,0 +1,10 @@
+# Per-app Flatpak permission overrides, applied with:
+#   flatpak override --user <args> <app-id>
+#
+# Format: <app-id> <args...>
+#
+# KiCad ships with an x11 socket only, so it runs under XWayland where wlroots
+# ignores pointer warping. Its drag-pan then shifts the view a full canvas width
+# at the window edge (kicad#15899). With the Wayland socket it instead confines
+# the pointer via zwp_pointer_constraints_v1, which sway supports.
+org.kicad.KiCad --socket=wayland

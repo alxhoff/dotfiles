@@ -1,5 +1,8 @@
-# Home dock, laptop panel off (clamshell / lid closed use case)
-monitor=DP-7,2560x1440@60,0x0,1
-monitor=DP-8,2560x1440@60,2560x0,1
-monitor=DP-9,1920x1200@60,5120x0,1
+# Home dock, laptop panel off — same as home.hypr (2026-10-13).
+# ViewSonic Corporation VX3276-QHD
+monitor=DP-8,2560x1440@60,149x0,1
+
+# Dell Inc. DELL UP2516D
+monitor=DP-7,2560x1440@60,149x1440,1
+
 monitor=eDP-1,disable

@@ -1,0 +1,4 @@
+[screencast]
+# Click a monitor/window with slurp (reliable under multi-monitor Sway).
+chooser_type=simple
+chooser_cmd=slurp -f %o -or

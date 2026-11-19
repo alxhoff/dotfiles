@@ -13,6 +13,7 @@ source "$DOTFILES_DISPLAYS/lib.sh"
 
 PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-listener.pid"
 DEBOUNCE="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-debounce.pid"
+DEBOUNCE_BURST="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-burst-start"
 LOCK="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-apply.lock"
 STATE="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-profile"
 LOG="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-display-listener.log"
@@ -34,13 +35,16 @@ should_apply() {
 	local current=${2:-}
 	[[ "$detected" == skip ]] && return 1
 	[[ "$detected" != "$current" ]] && return 0
-	[[ "$("$APPLY" needs-refresh 2>/dev/null || echo no)" == yes ]]
+	apply_needs_refresh "$APPLY"
 }
 
 run_apply() {
 	(
 		exec 9>"$LOCK"
-		flock -n 9 || exit 0
+		if ! flock -n 9; then
+			log "apply lock busy — skipping"
+			exit 0
+		fi
 
 		local retries=${HOTPLUG_RETRY_COUNT:-6}
 		local delay=${HOTPLUG_RETRY_SEC:-2}
@@ -55,12 +59,25 @@ run_apply() {
 				exit 0
 			fi
 			if [[ "$detected" != skip && "$detected" == "$current" ]] \
-				&& [[ "$("$APPLY" needs-refresh 2>/dev/null || echo no)" != yes ]]; then
+				&& ! apply_needs_refresh "$APPLY"; then
+				log "layout matches $detected — no apply"
 				exit 0
 			fi
 			((attempt++)) || true
 			((attempt <= retries)) && sleep "$delay"
 		done
+		detected=$(detect_profile_name "$APPLY")
+		current=$(cat "$STATE" 2>/dev/null || true)
+		if should_apply "$detected" "$current"; then
+			log "apply still needed — follow-up in 4s"
+			(
+				sleep 4
+				run_apply
+			) &
+		elif [[ "$detected" == skip ]] && apply_needs_refresh "$APPLY"; then
+			log "detect=skip but layout drifted — forcing auto apply"
+			"$APPLY" auto 2>&1 | tee -a "$LOG"
+		fi
 	) &
 	wait $! 2>/dev/null || true
 }
@@ -70,12 +87,18 @@ schedule_apply() {
 	local settle
 
 	if [[ "$reason" == monitoradded || "$reason" == monitorremoved ]]; then
-		if debounce_running "$DEBOUNCE"; then
-			log "debounce already pending ($reason)"
+		if debounce_burst_stale "$DEBOUNCE_BURST"; then
+			log "hotplug burst timeout — applying now"
+			cancel_debounce
+			rm -f "$DEBOUNCE_BURST"
+			run_apply
 			return 0
 		fi
+		[[ -f "$DEBOUNCE_BURST" ]] || date +%s >"$DEBOUNCE_BURST"
+		cancel_debounce
 	else
 		cancel_debounce
+		rm -f "$DEBOUNCE_BURST"
 	fi
 
 	settle=$(hotplug_settle_sec "$reason" "$APPLY" "$STATE")
@@ -83,6 +106,7 @@ schedule_apply() {
 	(
 		trap 'rm -f "$DEBOUNCE"' EXIT
 		sleep "$settle"
+		log "debounce fired ($reason)"
 		run_apply
 	) &
 	echo $! >"$DEBOUNCE"

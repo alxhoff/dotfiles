@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Battle.net
+GenericName=Blizzard Launcher
+Comment=Battle.net via Proton-GE (wow-classic.sh)
+Exec=@HOME@/.config/ml4w/scripts/wow-classic.sh battle.net
+Icon=steam_icon_374320
+Terminal=false
+Categories=Game;
+Keywords=blizzard;battle;net;wow;gaming;proton;
+StartupNotify=true
