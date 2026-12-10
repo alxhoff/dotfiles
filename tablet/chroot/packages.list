@@ -1,0 +1,65 @@
+# Arch Linux ARM packages for the tablet i3 session. One per line; '#' starts a comment.
+# Minimal on purpose: lowest overhead on a software-rendered X session.
+
+# Base tools
+base-devel
+git
+sudo
+fish
+vim
+dbus
+procps-ng
+
+# i3 session
+i3-wm
+polybar
+rofi
+rxvt-unicode
+xorg-xsetroot
+xorg-xrdb
+xclip
+
+# Font used by the bar and terminal (same package as the PC)
+ttf-jetbrains-mono-nerd
+
+# vim plugins: coc.nvim needs node, fzf.vim needs fzf, tags workflow needs ctags
+nodejs
+fzf
+ctags
+
+# Remote access (sshd on port 22, tailscaled in userspace mode; both started by device/chroot.sh)
+openssh
+tailscale
+
+# Browser
+firefox
+
+# Python for venv-installed CLI tools
+python
+
+# CLI tools
+jq
+curl
+wget
+zip
+unzip
+7zip
+tree
+which
+man-db
+btop
+tmux
+ripgrep
+fd
+
+# Development
+cmake
+clang
+make
+rust
+npm
+
+# Networking
+nmap
+traceroute
+sshpass

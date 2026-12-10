@@ -17,3 +17,13 @@ sway/secrets/
 core.*
 sway/outputs
 sway/workspaces
+
+# Tablet: keys are read from ~/.ssh at sync time; work-specific scripts stay local
+tablet/config/ssh/authorized_keys
+tablet/local/
+id_ed25519*
+*_key
+*_key.pub
+
+# Third-party Xiaomi unlock tools (local download, not part of the dotfiles)
+xiaomi-unlock/

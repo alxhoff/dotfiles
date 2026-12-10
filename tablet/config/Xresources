@@ -1,0 +1,52 @@
+! ~/.Xresources for the tablet session (urxvt). Merged by tablet-i3 on start.
+! Apply changes in a running session: xrdb -merge ~/.Xresources, then open a new terminal.
+
+! Font rendering
+Xft.antialias:  true
+Xft.hinting:    true
+Xft.hintstyle:  hintslight
+Xft.rgba:       rgb
+Xft.lcdfilter:  lcddefault
+
+! Font and spacing
+URxvt.font:            xft:JetBrainsMono Nerd Font:size=14
+URxvt.boldFont:        xft:JetBrainsMono Nerd Font:bold:size=14
+URxvt.italicFont:      xft:JetBrainsMono Nerd Font:italic:size=14
+URxvt.boldItalicFont:  xft:JetBrainsMono Nerd Font:bold:italic:size=14
+URxvt.letterSpace:     0
+URxvt.lineSpace:       2
+URxvt.internalBorder:  16
+
+! Behaviour
+URxvt.saveLines:       10000
+URxvt.scrollBar:       false
+URxvt.cursorBlink:     true
+URxvt.urgentOnBell:    true
+URxvt.iso14755:        false
+URxvt.iso14755_52:     false
+! Dim text in unfocused terminals
+URxvt.fading:          20
+URxvt.fadeColor:       #0b0c12
+
+! Colours: Tokyo Night on a near-black background
+URxvt.background:      #0b0c12
+URxvt.foreground:      #c0caf5
+URxvt.cursorColor:     #c0caf5
+URxvt.colorBD:         #c0caf5
+
+*.color0:   #15161e
+*.color8:   #414868
+*.color1:   #f7768e
+*.color9:   #ff899d
+*.color2:   #9ece6a
+*.color10:  #b9f27c
+*.color3:   #e0af68
+*.color11:  #ffc777
+*.color4:   #7aa2f7
+*.color12:  #8db0ff
+*.color5:   #bb9af7
+*.color13:  #c7a9ff
+*.color6:   #7dcfff
+*.color14:  #a4daff
+*.color7:   #a9b1d6
+*.color15:  #c0caf5

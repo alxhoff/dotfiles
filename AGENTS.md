@@ -125,6 +125,15 @@ cat ~/.cache/hyprland/hyprland.log
 ./endeavour/apply-ml4w-patches.sh          # re-sync patches after git pull
 ```
 
+## Redmi Pad SE Linux session (`tablet/`)
+
+- Arch Linux ARM chroot at `/data/linux` on the rooted tablet, shown through Termux:X11 running i3 + polybar.
+- Settings (paths, user, Termux uid) are in `tablet/device.env`. Configs live in `tablet/config/`. The Android-side root helper is `tablet/device/chroot.sh`. Chroot scripts are in `tablet/chroot/`, PC-side scripts in `tablet/host/`, and Termux launch scripts in `tablet/termux/`.
+- Root commands from the PC must go through `root_sh` in `tablet/host/lib.sh`, which uses Magisk's `su -t 0` global namespace. A plain `adb shell su -c "a && b"` runs `b` as the unprivileged shell user.
+- Shared fish, vim, and git configs are copied from the repo root by `tablet/host/sync-configs.sh`. Do not duplicate them under `tablet/`.
+- Work-specific scripts go in gitignored `tablet/local/`; never commit keys or work tooling under `tablet/`.
+- Procedure and troubleshooting: [tablet/README.md](tablet/README.md).
+
 ## Legacy
 
 - Minimal vanilla Hypr (not default): `./install.sh --only hypr` — see [hypr/README.md](hypr/README.md).
