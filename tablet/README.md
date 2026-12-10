@@ -99,7 +99,7 @@ On the tablet:
    around 1600x1000. Turn on *Reseed screen while soft keyboard is open*, so the
    screen shrinks above the keyboard instead of sliding the bar out of view. Set
    *Extra keys config* to
-   `[['ESC','TAB','CTRL','ALT','LEFT','DOWN','UP','RIGHT','-','/','KEYBOARD']]`
+   `[['ESC','CTRL','ALT','UP','DOWN','KEYBOARD']]`
    for a single-row key bar. Termux:X11 keeps this separately from Termux's
    `termux.properties`.
 5. **Superuser:** grant Termux and Termux:X11 root in Magisk. Termux scripts call
