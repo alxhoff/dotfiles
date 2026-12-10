@@ -23,6 +23,7 @@ link "$SRC/tablet/config/i3"          "$HOME_DIR/.config/i3"
 link "$SRC/tablet/config/polybar"     "$HOME_DIR/.config/polybar"
 link "$SRC/tablet/config/Xresources"  "$HOME_DIR/.Xresources"
 link "$SRC/tablet/chroot/start-i3.sh" /usr/local/bin/tablet-i3
+link "$SRC/tablet/chroot/paste-secret.sh" /usr/local/bin/paste-secret
 
 # Shared with the PC (same files as the repo root)
 link "$SRC/shared/fish/config.fish"   "$HOME_DIR/.config/fish/config.fish"

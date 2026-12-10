@@ -17,6 +17,8 @@ floating_modifier $mod
 # Terminal: urxvt (no OpenGL, so it stays fast on a software X session)
 bindsym $mod+Return exec urxvt
 bindsym $mod+Shift+Return exec urxvt -e fish
+# GitLab token from ~/.config/tablet-secrets/glpat (same chord as the PC)
+bindsym --release $mod+Shift+Prior exec --no-startup-id paste-secret glpat
 
 # Kill focused window / launcher
 bindsym $mod+Shift+q kill

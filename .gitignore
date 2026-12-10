@@ -14,6 +14,7 @@ id_rsa
 id_ed25519
 sway/secrets/
 **/.config/sway/secrets/
+tablet-secrets/
 core.*
 sway/outputs
 sway/workspaces
