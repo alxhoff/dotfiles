@@ -96,7 +96,8 @@ On the tablet:
 3. **Developer options:** turn on *Disable child process restrictions*, if present.
 4. **Termux:X11 preferences:** enable capturing system shortcuts so Alt
    combinations reach i3. Set the display resolution to a custom landscape size,
-   around 1600x1000.
+   around 1600x1000. Turn on *Reseed screen while soft keyboard is open*, so the
+   screen shrinks above the keyboard instead of sliding the bar out of view.
 5. **Superuser:** grant Termux and Termux:X11 root in Magisk. Termux scripts call
    plain `su`; Magisk's binary is at `/debug_ramdisk/su` inside apps, not
    `/system/bin/su`.
