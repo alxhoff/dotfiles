@@ -110,7 +110,15 @@ On the tablet:
    `~/.shortcuts/tasks`. Add them from the home screen's Widgets list under
    Termux:Widget.
 7. **Keyboard (optional):** Gboard → Preferences → Keyboard height → Short, and turn
-   off voice typing to slim its toolbar. Swipe down in Termux:X11 to hide its key bar.
+   off voice typing to slim its toolbar. Swipe down in Termux:X11 to toggle its key bar.
+8. **Physical keyboard (USB dock):** the dock needs its own power input, or the tablet
+   stays a USB device and sees no keyboard. In Termux:X11 preferences turn off
+   *Show IME while external keyboard connected*. If keys double, enable Android's
+   Bounce keys; HyperOS hides the menu, so set it directly:
+   `settings put secure accessibility_bounce_keys 50` (milliseconds; 0 turns it off).
+
+While the dock uses the USB port there is no adb, but root on the Linux side can
+run Android commands over SSH: `sudo chroot /proc/1/root /system/bin/sh -c "PATH=/system/bin; <cmd>"`.
 
 ### 2. Rootfs and base system (from the PC)
 
