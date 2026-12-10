@@ -5,7 +5,7 @@ set -euo pipefail
 
 export DISPLAY=:0
 
-[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
-xsetroot -solid '#0b0c12' || true
-
+# xrdb, xsetroot and feh run from the i3 config: the X server resets (dropping
+# resources and the root background) whenever its last client disconnects, so
+# anything run here before i3 connects is lost.
 exec dbus-run-session -- i3

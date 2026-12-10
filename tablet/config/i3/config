@@ -142,9 +142,11 @@ gaps inner 8
 gaps outer 4
 
 # Autostart
+# urxvt colours and font; must run after i3 connects (see chroot/start-i3.sh)
+exec_always --no-startup-id xrdb -merge $HOME/.Xresources
 exec_always --no-startup-id $HOME/.config/polybar/launch.sh
 # Copied by host/sync-configs.sh (PC's waypaper image or TABLET_WALLPAPER)
-exec_always --no-startup-id feh --no-fehbg --bg-fill /opt/dotfiles-tablet/wallpaper
+exec_always --no-startup-id sh -c "feh --no-fehbg --bg-fill /opt/dotfiles-tablet/wallpaper || xsetroot -solid '#0b0c12'"
 
 # Window colors (same palette as the PC i3 config)
 # class                   border  backgr. text    indic.   child_border
