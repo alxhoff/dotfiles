@@ -146,7 +146,9 @@ gaps outer 4
 exec_always --no-startup-id xrdb -merge $HOME/.Xresources
 exec_always --no-startup-id $HOME/.config/polybar/launch.sh
 # Copied by host/sync-configs.sh (PC's waypaper image or TABLET_WALLPAPER)
-exec_always --no-startup-id sh -c "feh --no-fehbg --bg-fill /opt/dotfiles-tablet/wallpaper || xsetroot -solid '#0b0c12'"
+# --daemon redraws on RandR changes: Termux:X11 resizes the screen when its key bar
+# or the soft keyboard toggles, which would otherwise tile the old-size image
+exec_always --no-startup-id sh -c "pkill -x xwallpaper; xwallpaper --daemon --zoom /opt/dotfiles-tablet/wallpaper || xsetroot -solid '#0b0c12'"
 
 # Window colors (same palette as the PC i3 config)
 # class                   border  backgr. text    indic.   child_border

@@ -29,7 +29,8 @@ cp "$REPO/fish/config.fish" "$STAGE/shared/fish/"
 cp "$REPO/vim/vimrc" "$STAGE/shared/vim/"
 cp -r "$REPO/vim/vim_runtime" "$REPO/vim/vim" "$STAGE/shared/vim/"
 cp "$REPO/git/gitconfig" "$STAGE/shared/git/"
-# Wallpaper: the PC's current waypaper image unless TABLET_WALLPAPER is set.
+# Wallpaper (shown by xwallpaper from the i3 config): the PC's current waypaper image
+# unless TABLET_WALLPAPER is set.
 # Images are not stored in the repo.
 if [[ -z "${TABLET_WALLPAPER:-}" && -f "$HOME/.config/waypaper/config.ini" ]]; then
     TABLET_WALLPAPER=$(sed -n 's/^wallpaper *= *//p' "$HOME/.config/waypaper/config.ini" | head -1)
