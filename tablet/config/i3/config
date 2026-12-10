@@ -143,6 +143,8 @@ gaps outer 4
 
 # Autostart
 exec_always --no-startup-id $HOME/.config/polybar/launch.sh
+# Copied by host/sync-configs.sh (PC's waypaper image or TABLET_WALLPAPER)
+exec_always --no-startup-id feh --no-fehbg --bg-fill /opt/dotfiles-tablet/wallpaper
 
 # Window colors (same palette as the PC i3 config)
 # class                   border  backgr. text    indic.   child_border

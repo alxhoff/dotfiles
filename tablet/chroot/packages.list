@@ -18,6 +18,7 @@ rxvt-unicode
 xorg-xsetroot
 xorg-xrdb
 xclip
+feh
 
 # Font used by the bar and terminal (same package as the PC)
 ttf-jetbrains-mono-nerd

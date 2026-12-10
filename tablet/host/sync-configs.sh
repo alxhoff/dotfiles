@@ -29,6 +29,16 @@ cp "$REPO/fish/config.fish" "$STAGE/shared/fish/"
 cp "$REPO/vim/vimrc" "$STAGE/shared/vim/"
 cp -r "$REPO/vim/vim_runtime" "$REPO/vim/vim" "$STAGE/shared/vim/"
 cp "$REPO/git/gitconfig" "$STAGE/shared/git/"
+# Wallpaper: the PC's current waypaper image unless TABLET_WALLPAPER is set.
+# Images are not stored in the repo.
+if [[ -z "${TABLET_WALLPAPER:-}" && -f "$HOME/.config/waypaper/config.ini" ]]; then
+    TABLET_WALLPAPER=$(sed -n 's/^wallpaper *= *//p' "$HOME/.config/waypaper/config.ini" | head -1)
+    TABLET_WALLPAPER=${TABLET_WALLPAPER/#\~/$HOME}
+fi
+if [[ -f "${TABLET_WALLPAPER:-}" ]]; then
+    cp "$TABLET_WALLPAPER" "$STAGE/wallpaper"
+    echo "Wallpaper: $TABLET_WALLPAPER"
+fi
 
 tar -C "$STAGE" -czf "$ARCHIVE" .
 adb push "$ARCHIVE" "$REMOTE_TMP" >/dev/null
