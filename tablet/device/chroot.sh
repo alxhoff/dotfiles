@@ -65,7 +65,17 @@ chroot_pids() {
 
 chroot_proc_running() { [ -n "$(chroot_pids "$1")" ]; }
 
+# Android's policy rules send all traffic to the Wi-Fi table, so routes that
+# OpenVPN adds to main (and its gateway check) are never used. Ahead of those
+# rules, look up VPN destinations in main; with no VPN up they fall through.
+vpn_route_rules() {
+    for net in $VPN_ROUTE_NETS; do
+        ip rule | grep -q "to $net lookup main" || ip rule add to "$net" lookup main prio 9000
+    done
+}
+
 start_services() {
+    vpn_route_rules
     if [ -x "$ROOT/usr/bin/sshd" ] && [ -f "$ROOT/etc/ssh/sshd_config.d/10-tablet.conf" ] \
         && ! chroot_proc_running sshd; then
         in_chroot /usr/bin/sshd

@@ -79,6 +79,9 @@ On the tablet:
   Termux:X11, even with `SYSTEM_ALERT_WINDOW`, so `start-linux.sh` runs `am start` as root.
 - **Services:** the helper starts `sshd` and `tailscaled` on every mount, and creates
   `/run/user/<uid>` (there is no systemd or logind).
+- **OpenVPN in the chroot:** Android's policy routing sends all traffic to the Wi-Fi
+  table, so routes OpenVPN adds are ignored. The helper adds `ip rule ... lookup main`
+  for each network in `VPN_ROUTE_NETS` (`device.env`) on every mount.
 - **Remote commands** from the PC go through `root_sh`, which quotes the whole line
   for the tablet's shell. A plain `adb shell su -c "a && b"` runs `b` as the
   unprivileged shell user. `root_stdin` streams data (e.g. a tar) to a root command.
